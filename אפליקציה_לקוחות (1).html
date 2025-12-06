@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>מעקב שיחות לקוחות</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            padding-bottom: 80px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 24px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .add-form {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        select {
+            appearance: none;
+            background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23667eea' d='M6 9L1 4h10z'/%3E%3C/svg%3E") no-repeat left 15px center;
+            padding-left: 45px;
+            cursor: pointer;
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .btn-add:active {
+            transform: scale(0.98);
+        }
+
+        .btn-whatsapp {
+            background: #25D366;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .btn-whatsapp:active {
+            transform: scale(0.98);
+        }
+
+        .btn-export {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-export:active {
+            transform: scale(0.98);
+        }
+
+        .records-list {
+            margin-top: 15px;
+        }
+
+        .record-card {
+            background: white;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-right: 5px solid #667eea;
+        }
+
+        .record-card.relevant {
+            border-right-color: #10b981;
+        }
+
+        .record-card.not-relevant {
+            border-right-color: #ef4444;
+        }
+
+        .record-card.very-relevant {
+            border-right-color: #f59e0b;
+            background: #fffbeb;
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .client-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .record-date {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .phone-number {
+            font-size: 15px;
+            color: #667eea;
+            font-weight: bold;
+            margin-top: 8px;
+            direction: ltr;
+            text-align: right;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .phone-number:active {
+            transform: scale(0.98);
+        }
+
+        .followup-date {
+            font-size: 14px;
+            color: #f59e0b;
+            font-weight: bold;
+            margin-top: 8px;
+            background: #fef3c7;
+            padding: 8px 12px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .calendar-btn {
+            background: #25D366;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 12px;
+            margin-bottom: 8px;
+            display: block;
+            width: 100%;
+            text-align: center;
+        }
+
+        .calendar-btn:active {
+            transform: scale(0.98);
+        }
+
+        input[type="datetime-local"] {
+            color: #374151;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .status-relevant {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-not-relevant {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-very-relevant {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .record-notes {
+            margin-top: 12px;
+            color: #374151;
+            line-height: 1.5;
+            font-size: 15px;
+        }
+
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: none;
+            font-size: 13px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .delete-btn:active {
+            transform: scale(0.95);
+        }
+
+        .edit-btn {
+            background: #3b82f6;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: none;
+            font-size: 13px;
+            cursor: pointer;
+            margin-top: 10px;
+            margin-left: 8px;
+        }
+
+        .edit-btn:active {
+            transform: scale(0.95);
+        }
+
+        .button-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .empty-state {
+            background: white;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            color: #9ca3af;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 5px;
+        }
+
+        .success-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #10b981;
+            color: white;
+            padding: 25px 40px;
+            border-radius: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            z-index: 1000;
+            animation: fadeInOut 2s ease-in-out;
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            15% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            85% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📞 מעקב שיחות לקוחות</h1>
+        </div>
+
+        <div class="stats" id="stats">
+            <div class="stat-item">
+                <div class="stat-number" id="totalCount">0</div>
+                <div class="stat-label">סך הכל</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="interestedCount">0</div>
+                <div class="stat-label">רלוונטי מאד</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="relevantCount">0</div>
+                <div class="stat-label">רלוונטיים</div>
+            </div>
+        </div>
+
+        <div class="add-form">
+            <input type="text" id="clientName" placeholder="שם הלקוח *" autocomplete="off">
+            <input type="tel" id="phoneNumber" placeholder="מספר טלפון" autocomplete="off" dir="ltr">
+            <input type="datetime-local" id="followUpDate" placeholder="תאריך ושעה לחזרה">
+            <select id="status">
+                <option value="very-relevant">רלוונטי מאד</option>
+                <option value="relevant">רלוונטי</option>
+                <option value="not-relevant">לא רלוונטי</option>
+            </select>
+            <textarea id="notes" placeholder="הערות מהשיחה..."></textarea>
+            <button class="btn-add" onclick="addRecord()">➕ הוסף רשומה</button>
+            <button class="btn-whatsapp" onclick="window.open('https://wa.me/9720526521212', '_blank')">💬 פתח WhatsApp</button>
+            <button class="btn-export" onclick="exportRecords()">📥 ייצא לקובץ Excel</button>
+        </div>
+
+        <div class="records-list" id="recordsList"></div>
+    </div>
+
+    <script>
+        let records = JSON.parse(localStorage.getItem('clientRecords')) || [];
+
+        function showSuccessMessage() {
+            const message = document.createElement('div');
+            message.className = 'success-message';
+            message.textContent = '✓ הרשומה התווספה!';
+            document.body.appendChild(message);
+            
+            setTimeout(() => {
+                document.body.removeChild(message);
+            }, 2000);
+        }
+
+        function updateStats() {
+            const total = records.length;
+            const interested = records.filter(r => r.status === 'very-relevant').length;
+            const relevant = records.filter(r => r.status === 'relevant').length;
+            
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('interestedCount').textContent = interested;
+            document.getElementById('relevantCount').textContent = relevant;
+        }
+
+        function addRecord() {
+            const clientName = document.getElementById('clientName').value.trim();
+            const phoneNumber = document.getElementById('phoneNumber').value.trim();
+            const followUpDate = document.getElementById('followUpDate').value;
+            const status = document.getElementById('status').value;
+            const notes = document.getElementById('notes').value.trim();
+
+            if (!clientName) {
+                alert('נא להזין שם לקוח');
+                return;
+            }
+
+            const record = {
+                id: Date.now(),
+                clientName,
+                phoneNumber,
+                followUpDate,
+                status,
+                notes,
+                date: new Date().toISOString()
+            };
+
+            records.unshift(record);
+            localStorage.setItem('clientRecords', JSON.stringify(records));
+
+            document.getElementById('clientName').value = '';
+            document.getElementById('phoneNumber').value = '';
+            document.getElementById('followUpDate').value = '';
+            document.getElementById('notes').value = '';
+            document.getElementById('status').value = 'very-relevant';
+
+            displayRecords();
+            updateStats();
+            showSuccessMessage();
+        }
+
+        function deleteRecord(id) {
+            if (confirm('האם למחוק רשומה זו?')) {
+                records = records.filter(r => r.id !== id);
+                localStorage.setItem('clientRecords', JSON.stringify(records));
+                displayRecords();
+                updateStats();
+            }
+        }
+
+        function editRecord(id) {
+            const record = records.find(r => r.id === id);
+            if (!record) return;
+
+            // Load data into form
+            document.getElementById('clientName').value = record.clientName;
+            document.getElementById('phoneNumber').value = record.phoneNumber || '';
+            document.getElementById('followUpDate').value = record.followUpDate || '';
+            document.getElementById('status').value = record.status;
+            document.getElementById('notes').value = record.notes || '';
+
+            // Delete the old record
+            records = records.filter(r => r.id !== id);
+            localStorage.setItem('clientRecords', JSON.stringify(records));
+            displayRecords();
+            updateStats();
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Show message
+            const message = document.createElement('div');
+            message.className = 'success-message';
+            message.textContent = '✏️ ערוך את הפרטים ולחץ "הוסף"';
+            document.body.appendChild(message);
+            
+            setTimeout(() => {
+                document.body.removeChild(message);
+            }, 2000);
+        }
+
+        function formatDate(isoDate) {
+            const date = new Date(isoDate);
+            const day = date.getDate().toString().padStart(2, '0');
+            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+            const year = date.getFullYear();
+            const hours = date.getHours().toString().padStart(2, '0');
+            const minutes = date.getMinutes().toString().padStart(2, '0');
+            
+            return `${day}/${month}/${year} ${hours}:${minutes}`;
+        }
+
+        function formatFollowUpDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            const day = date.getDate().toString().padStart(2, '0');
+            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+            const year = date.getFullYear();
+            const hours = date.getHours().toString().padStart(2, '0');
+            const minutes = date.getMinutes().toString().padStart(2, '0');
+            
+            return `${day}/${month}/${year} ${hours}:${minutes}`;
+        }
+
+        function addToCalendar(record) {
+            if (!record.followUpDate) {
+                alert('אין תאריך מעקב מוגדר');
+                return;
+            }
+
+            const startDate = new Date(record.followUpDate);
+            const endDate = new Date(startDate.getTime() + 30 * 60000); // 30 minutes later
+
+            const title = `חזרה ללקוח: ${record.clientName}`;
+            const details = record.notes ? `הערות: ${record.notes}\nטלפון: ${record.phoneNumber || 'לא צוין'}` : `טלפון: ${record.phoneNumber || 'לא צוין'}`;
+            
+            // Format for calendar URL
+            const formatCalendarDate = (date) => {
+                return date.toISOString().replace(/-|:|\.\d\d\d/g, '');
+            };
+
+            const calendarUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${formatCalendarDate(startDate)}/${formatCalendarDate(endDate)}&details=${encodeURIComponent(details)}`;
+            
+            window.open(calendarUrl, '_blank');
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'very-relevant': 'רלוונטי מאד',
+                'relevant': 'רלוונטי',
+                'not-relevant': 'לא רלוונטי'
+            };
+            return statusMap[status] || status;
+        }
+
+        function displayRecords() {
+            const container = document.getElementById('recordsList');
+            
+            if (records.length === 0) {
+                container.innerHTML = '<div class="empty-state">אין רשומות עדיין<br>הוסף שיחה ראשונה!</div>';
+                return;
+            }
+
+            container.innerHTML = records.map(record => `
+                <div class="record-card ${record.status}">
+                    <div class="record-header">
+                        <div class="client-name">${record.clientName}</div>
+                    </div>
+                    <div class="record-date">📅 ${formatDate(record.date)}</div>
+                    ${record.phoneNumber ? `<a href="tel:${record.phoneNumber}" class="phone-number">📞 ${record.phoneNumber}</a>` : ''}
+                    ${record.followUpDate ? `<div class="followup-date">⏰ חזרה: ${formatFollowUpDate(record.followUpDate)}</div>` : ''}
+                    <span class="status-badge status-${record.status}">${getStatusText(record.status)}</span>
+                    ${record.notes ? `<div class="record-notes">${record.notes}</div>` : ''}
+                    <div class="button-row">
+                        <button class="edit-btn" onclick="editRecord(${record.id})">✏️ ערוך</button>
+                        <button class="delete-btn" onclick="deleteRecord(${record.id})">🗑️ מחק</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function exportRecords() {
+            if (records.length === 0) {
+                alert('אין רשומות לייצוא');
+                return;
+            }
+
+            let csv = '\uFEFFשם לקוח,טלפון,תאריך חזרה,סטטוס,תאריך רישום,שעה,הערות\n';
+            
+            records.forEach(record => {
+                const date = new Date(record.date);
+                const dateStr = `${date.getDate().toString().padStart(2, '0')}/${(date.getMonth() + 1).toString().padStart(2, '0')}/${date.getFullYear()}`;
+                const timeStr = `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+                const notes = (record.notes || '').replace(/"/g, '""');
+                const phone = record.phoneNumber || '';
+                const followUp = record.followUpDate ? formatFollowUpDate(record.followUpDate) : '';
+                
+                csv += `"${record.clientName}","${phone}","${followUp}","${getStatusText(record.status)}","${dateStr}","${timeStr}","${notes}"\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            const now = new Date();
+            const filename = `שיחות_לקוחות_${now.getDate()}-${now.getMonth() + 1}-${now.getFullYear()}.csv`;
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Initialize
+        displayRecords();
+        updateStats();
+    </script>
+</body>
+</html>
